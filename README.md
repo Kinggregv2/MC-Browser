@@ -16,7 +16,18 @@ Private-browsing icon: `branding-src/icon-private-1024.png`.
 
 Still LibreWolf art (TODO): file-type icons (`file*.svg`, `document*.ico`, `document.icns`, `msix/Assets/Document44x44.png`), `newtab.ico`, `newwindow.ico`, wordmarks (`content/*wordmark.svg`), `content/about.png`, `msix/Assets/Wide310x150Logo.scale-200.png`, installer images (`wiz*.bmp`, `bgstub*.jpg`, `background.png`) and `patches/pref-pane/category-librewolf.svg`.
 
-Build: `make bootstrap && make build`, then `make package` (same as LibreWolf, see below).
+## Fedora
+
+**Install a build:** download the `.rpm` from Releases (or from the latest "Build Linux" run under Actions), then `sudo dnf install ./mcbrowser-*.rpm`.
+
+**GitHub build:** Actions → "Build Linux (Fedora RPM + tarball)" → Run workflow. Pushing a tag like `v162.0-1` builds and publishes a release.
+
+**Build on your own Fedora PC** (about 16 GB RAM, 40 GB disk, a few hours):
+
+    sudo dnf install python3 python3-pip git curl gnupg2 pigz patch make xz rpm-build ruby ruby-devel gcc
+    gem install fpm
+    make bootstrap && make build && make package
+    packaging/linux/build-rpm.sh mcbrowser-*.linux-x86_64.tar.xz $(make -s version) $(make -s release)
 
 License: MPL-2.0, as LibreWolf.
 
