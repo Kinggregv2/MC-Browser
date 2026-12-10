@@ -6,6 +6,11 @@ Changes from LibreWolf:
 
 - **Keeps browsing history and cookies** between restarts (`settings/librewolf.cfg`: sanitize-on-shutdown off, cookies/site data not cleared, session cookies kept). Private (incognito) windows still keep nothing.
 - **Ships two extensions** (`settings/distribution/policies.json`): uBlock Origin and SponsorBlock for YouTube, both also enabled in private windows.
+- **Renamed to MC-Browser**: app name `mcbrowser`, display name "MC-Browser", own profile folder (`~/.mcbrowser`, `%APPDATA%\MC-Browser`), so it doesn't clash with a real LibreWolf install.
+
+## Icons (TODO)
+
+The icons in `themes/browser/branding/mcbrowser/` are still LibreWolf's. Replace them with MC-Browser art, keeping the same file names and pixel sizes (pngs, `.ico`, `.icns`, `.svg`, `msix/Assets/`, installer `.bmp`/`.jpg`). Also `assets/icons/` and `patches/pref-pane/category-librewolf.svg`.
 
 Build: `make bootstrap && make build`, then `make package` (same as LibreWolf, see below).
 

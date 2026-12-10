@@ -72,7 +72,7 @@
         },
         "ExtensionSettings": {
             "*": {
-                "blocked_install_message": "LibreWolf does not allow installing Language Packs.",
+                "blocked_install_message": "MC-Browser does not allow installing Language Packs.",
                 "installation_mode": "allowed",
                 "allowed_types": [
                     "dictionary",
@@ -115,8 +115,8 @@
         "OverridePostUpdatePage": "",
         "SkipTermsOfUse": true,
         "SupportMenu": {
-            "Title": "LibreWolf Issue Tracker",
-            "URL": "https://librewolf.dev/librewolf/issues"
+            "Title": "MC-Browser Issue Tracker",
+            "URL": "https://github.com/Kinggregv2/MC-Browser/issues"
         },
         "UserMessaging": {
             "UrlbarInterventions": false,

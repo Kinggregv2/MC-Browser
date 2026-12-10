@@ -14,8 +14,8 @@ FF_BETA_SUFFIX =
 ff_source_dir = firefox-$(VERSION)
 ff_source_tarball = firefox-$(VERSION)$(FF_BETA_SUFFIX).source.tar.xz
 
-lw_source_dir = librewolf-$(VERSION)-$(RELEASE)
-lw_source_tarball = librewolf-$(VERSION)-$(RELEASE).source.tar.gz
+lw_source_dir = mcbrowser-$(VERSION)-$(RELEASE)
+lw_source_tarball = mcbrowser-$(VERSION)-$(RELEASE).source.tar.gz
 
 help:
 	@echo "idk :)"
@@ -47,8 +47,8 @@ $(lw_source_dir): $(ff_source_dir) scripts/patch.sh
 	(cd $(lw_source_dir) && ../scripts/patch.sh $(VERSION) $(RELEASE))
 
 $(lw_source_tarball): $(lw_source_dir)
-	tar cf librewolf-$(VERSION)-$(RELEASE).source.tar $(lw_source_dir)
-	pigz -f -9 librewolf-$(VERSION)-$(RELEASE).source.tar
+	tar cf mcbrowser-$(VERSION)-$(RELEASE).source.tar $(lw_source_dir)
+	pigz -f -9 mcbrowser-$(VERSION)-$(RELEASE).source.tar
 	sha256sum $(lw_source_tarball) > $(lw_source_tarball).sha256sum
 	sha256sum -c $(lw_source_tarball).sha256sum
 	sha512sum $(lw_source_tarball) > $(lw_source_tarball).sha512sum
@@ -69,7 +69,7 @@ run: $(lw_source_dir)
 
 package: $(lw_source_dir)
 	(cd $(lw_source_dir) && cat browser/locales/shipped-locales | xargs ./mach package-multi-locale --locales)
-	cp -v $(lw_source_dir)/obj-*/dist/librewolf-$(VERSION)-$(RELEASE).en-US.*.tar.xz .
+	cp -v $(lw_source_dir)/obj-*/dist/mcbrowser-$(VERSION)-$(RELEASE).en-US.*.tar.xz .
 
 tarball: $(lw_source_tarball)
 
