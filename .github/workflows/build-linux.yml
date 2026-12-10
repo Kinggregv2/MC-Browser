@@ -13,6 +13,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 360
     steps:
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends python3 python3-pip curl gnupg pigz patch xz-utils rpm ruby ruby-dev build-essential
+          sudo gem install --no-document fpm
+
       - name: Free disk space and add swap
         run: |
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache \
@@ -29,12 +35,6 @@ jobs:
           free -h
 
       - uses: actions/checkout@v5
-
-      - name: Install build tools
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends python3 python3-pip curl gnupg pigz patch xz-utils rpm ruby ruby-dev build-essential
-          sudo gem install --no-document fpm
 
       - name: Fetch Firefox source, apply patches, bootstrap toolchains
         run: make bootstrap
