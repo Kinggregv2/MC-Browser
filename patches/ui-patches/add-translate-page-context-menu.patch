@@ -1,0 +1,84 @@
+Add a translate option to the context menu
+---
+diff --git a/browser/base/content/browser-context.inc.xhtml b/browser/base/content/browser-context.inc.xhtml
+index 3b1e292a8e..ff449ba986 100644
+--- a/browser/base/content/browser-context.inc.xhtml
++++ b/browser/base/content/browser-context.inc.xhtml
+@@ -392,6 +392,8 @@
+       <menuitem id="context-searchselect-private"/>
+       <menuitem id="context-translate-selection"
+                 data-l10n-id="main-context-menu-translate-selection"/>
++      <menuitem id="context-translate-page"
++                data-l10n-id="main-context-menu-translate-page"/>
+       <menuitem id="context-turn-on-highlight-menu"
+                 data-l10n-id="main-context-menu-turn-on-actions-menu"
+                 hidden="true"/>
+diff --git a/browser/base/content/browser-context.js b/browser/base/content/browser-context.js
+index 66ccc43307..3bbf0a29d5 100644
+--- a/browser/base/content/browser-context.js
++++ b/browser/base/content/browser-context.js
+@@ -221,6 +221,9 @@ document.addEventListener(
+         case "context-create-aitab":
+           gContextMenu.createAITab();
+           break;
++        case "context-translate-page":
++          gContextMenu.openFullPageTranslationsPanel(event);
++          break;
+         case "context-showonlythisframe":
+           gContextMenu.showOnlyThisFrame();
+           break;
+diff --git a/browser/base/content/nsContextMenu.sys.mjs b/browser/base/content/nsContextMenu.sys.mjs
+index 78158d0e07..eff897ca3d 100644
+--- a/browser/base/content/nsContextMenu.sys.mjs
++++ b/browser/base/content/nsContextMenu.sys.mjs
+@@ -943,6 +943,7 @@ export class nsContextMenu {
+ 
+     this.showAndFormatSearchContextItem();
+     this.showTranslateSelectionItem();
++    this.showTranslatePageItem();
+     this.showItem(
+       "context-turn-on-highlight-menu",
+       this.isTextSelected &&
+@@ -2669,6 +2670,42 @@ export class nsContextMenu {
+     );
+   }
+ 
++  /**
++   * Opens the FullPageTranslationsPanel singleton instance.
++   *
++   * @param {Event} event - The triggering event for opening the panel.
++   */
++  openFullPageTranslationsPanel(event) {
++    this.window.FullPageTranslationsPanel.open(event);
++  }
++
++  /**
++   * Displays or hides the translate-page item in the context menu.
++   */
++  showTranslatePageItem() {
++    const translatePageItem = this.document.getElementById(
++      "context-translate-page"
++    );
++    const translationsEnabled = lazy.TranslationsParent.AIFeature.isEnabled;
++    const isAboutPage = this.browser?.currentURI?.schemeIs?.("about");
++
++    translatePageItem.hidden =
++      // Only show the item if the feature is enabled.
++      !translationsEnabled ||
++      // Only show the item if Translations is supported on this hardware.
++      !lazy.TranslationsParent.getIsTranslationsEngineSupported() ||
++      // Do not show page translation on internal about: pages.
++      isAboutPage ||
++      // Do not show page translation for page contexts where it does not make sense.
++      this.onTextInput ||
++      this.isContentSelected ||
++      this.onLink ||
++      this.onImage ||
++      this.onCanvas ||
++      this.onVideo ||
++      this.onAudio;
++  }
++
+   /**
+    * Opens the SelectTranslationsPanel singleton instance.
+    *

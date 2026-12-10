@@ -1,0 +1,113 @@
+name: Create Test Builds
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      Target:
+        description: 'Target Platform'
+        required: true
+        default: 'linux'
+        type: choice
+        options:
+          - all
+          - linux
+          - windows
+          - macos
+  pull_request:
+    types:
+      - opened
+      - synchronize
+
+jobs:
+  test-linux:
+    if: inputs.Target == 'all' || inputs.Target == 'linux' || inputs.Target == ''
+    runs-on: epsilon
+    container:
+      image: librewolf.dev/librewolf/buildenv:linux
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Test Build
+        env:
+          IS_BETA: ${{ forgejo.ref_name == 'beta' && 'true' || 'false' }}
+        run: |
+          if [ "$IS_BETA" = "true" ]; then
+            make build TARGET=x86_64-pc-linux-gnu FF_CHANNEL=candidates
+          else
+            make build TARGET=x86_64-pc-linux-gnu
+          fi
+          make package
+
+      - name: Upload artifacts
+        uses: https://data.forgejo.org/forgejo/upload-artifact@v4
+        with:
+          name: linux-test
+          path: |
+            librewolf-*.tar.xz
+          retention-days: ${{ github.event_name == 'push' && 3 || 14 }}
+
+  test-windows:
+    if: inputs.Target == 'all' || inputs.Target == 'windows'
+    runs-on: epsilon
+    container:
+      image: librewolf.dev/librewolf/buildenv:windows
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Test Build
+        env:
+          IS_BETA: ${{ forgejo.ref_name == 'beta' && 'true' || 'false' }}
+        run: |
+          if [ "$IS_BETA" = "true" ]; then
+            make build TARGET=x86_64-pc-windows-msvc FF_CHANNEL=candidates
+          else
+            make build TARGET=x86_64-pc-windows-msvc
+          fi
+          make package
+
+      - name: Upload artifacts
+        uses: https://data.forgejo.org/forgejo/upload-artifact@v4
+        with:
+          name: windows-test
+          path: |
+            librewolf-*.zip
+          retention-days: ${{ github.event_name == 'push' && 3 || 14 }}
+
+  test-macos:
+    if: inputs.Target == 'all' || inputs.Target == 'macos'
+    runs-on: epsilon
+    container:
+      image: librewolf.dev/librewolf/buildenv:macos
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Test Build
+        env:
+          IS_BETA: ${{ forgejo.ref_name == 'beta' && 'true' || 'false' }}
+        run: |
+          if [ "$IS_BETA" = "true" ]; then
+            make build TARGET=aarch64-apple-darwin FF_CHANNEL=candidates
+          else
+            make build TARGET=aarch64-apple-darwin
+          fi
+          make package
+
+      - name: Upload artifacts
+        uses: https://data.forgejo.org/forgejo/upload-artifact@v4
+        with:
+          name: macos-test
+          path: |
+            librewolf-*.dmg
+          retention-days: ${{ github.event_name == 'push' && 3 || 14 }}
