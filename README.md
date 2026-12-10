@@ -12,7 +12,9 @@ Changes from LibreWolf:
 
 Master icon: `branding-src/icon-1024.png`. All square app icons in `themes/browser/branding/mcbrowser/` are generated from it.
 
-Still LibreWolf art (TODO): private-browsing icons (`PrivateBrowsing_*.png`, `about-logo-private*.png`, `pbmode.ico`), file-type icons (`file*.svg`, `document*.ico`, `document.icns`, `msix/Assets/Document44x44.png`), `newtab.ico`, `newwindow.ico`, wordmarks (`content/*wordmark.svg`), `content/about.png`, `msix/Assets/Wide310x150Logo.scale-200.png`, installer images (`wiz*.bmp`, `bgstub*.jpg`, `background.png`) and `patches/pref-pane/category-librewolf.svg`.
+Private-browsing icon: `branding-src/icon-private-1024.png`.
+
+Still LibreWolf art (TODO): file-type icons (`file*.svg`, `document*.ico`, `document.icns`, `msix/Assets/Document44x44.png`), `newtab.ico`, `newwindow.ico`, wordmarks (`content/*wordmark.svg`), `content/about.png`, `msix/Assets/Wide310x150Logo.scale-200.png`, installer images (`wiz*.bmp`, `bgstub*.jpg`, `background.png`) and `patches/pref-pane/category-librewolf.svg`.
 
 Build: `make bootstrap && make build`, then `make package` (same as LibreWolf, see below).
 
