@@ -10,6 +10,15 @@ release=$3
 shift 3
 types=${*:-rpm deb pacman}
 here=$(cd "$(dirname "$0")" && pwd)
+
+# fpm from `gem install --user-install fpm` is often not on PATH
+if ! command -v fpm >/dev/null 2>&1 && command -v ruby >/dev/null 2>&1; then
+    PATH="$(ruby -e 'print Gem.user_dir')/bin:$(ruby -e 'print Gem.bindir'):$PATH"
+fi
+if ! command -v fpm >/dev/null 2>&1; then
+    echo "fpm not found. Install it: gem install --user-install fpm" >&2
+    exit 1
+fi
 branding="$here/../../themes/browser/branding/mcbrowser"
 
 root=$(mktemp -d)
