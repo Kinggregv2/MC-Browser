@@ -2,8 +2,8 @@ name: Build Linux (Fedora RPM + tarball)
 
 on:
   workflow_dispatch:
-  push:
-    tags: ["v*"]
+  release:
+    types: [published]
 
 permissions:
   contents: write
@@ -63,8 +63,8 @@ jobs:
             mcbrowser-*.tar.xz
             *.rpm
 
-      - name: Publish release
-        if: startsWith(github.ref, 'refs/tags/')
+      - name: Attach to release
+        if: github.event_name == 'release'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "${GITHUB_REF_NAME}" mcbrowser-*.tar.xz *.rpm --title "MC-Browser ${GITHUB_REF_NAME}" --generate-notes
+        run: gh release upload "${{ github.event.release.tag_name }}" mcbrowser-*.tar.xz *.rpm --clobber

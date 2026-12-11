@@ -20,7 +20,7 @@ Still LibreWolf art (TODO): file-type icons (`file*.svg`, `document*.ico`, `docu
 
 **Install a build:** download the `.rpm` from Releases (or from the latest "Build Linux" run under Actions), then `sudo dnf install ./mcbrowser-*.rpm`.
 
-**GitHub build:** Actions → "Build Linux (Fedora RPM + tarball)" → Run workflow. Pushing a tag like `v162.0-1` builds and publishes a release.
+**GitHub build:** Actions → "Build Linux (Fedora RPM + tarball)" → Run workflow. Publishing a release on GitHub (Releases → Draft a new release) builds it and attaches the `.rpm` and tarball to that release.
 
 **Build on your own Fedora PC** (about 16 GB RAM, 40 GB disk, a few hours):
 
