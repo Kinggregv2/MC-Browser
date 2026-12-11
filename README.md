@@ -31,7 +31,7 @@ Download from Releases (or from the latest "Build" run under Actions → Artifac
 
 ## Build
 
-**GitHub:** Actions → "Build (Linux packages + Windows)" → Run workflow. Publishing a release (Releases → Draft a new release) builds Windows and attaches it; the Linux packages (`make package && make packages`) are uploaded to the release by hand.
+**GitHub:** Actions → "Build (Linux packages + Windows)" → Run workflow. Builds only run when started by hand (a Windows build takes about 3 hours); download the files from the run and upload them to the release yourself.
 
 **Your own Linux PC** (16 GB RAM, 40 GB disk):
 
