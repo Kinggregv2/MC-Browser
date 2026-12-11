@@ -89,7 +89,7 @@
             "sponsorBlocker@ajay.app": {
                 "install_url": "https://addons.mozilla.org/firefox/downloads/latest/sponsorBlocker@ajay.app/latest.xpi",
                 "installation_mode": "normal_installed",
-                "private_browsing": true
+                "private_browsing": false
             }
         },
         "FirefoxHome": {

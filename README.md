@@ -5,7 +5,8 @@ A modified [LibreWolf](https://codeberg.org/librewolf/source) (based on LibreWol
 Changes from LibreWolf:
 
 - **Keeps browsing history and cookies** between restarts (`settings/librewolf.cfg`: sanitize-on-shutdown off, cookies/site data not cleared, session cookies kept). Private (incognito) windows still keep nothing.
-- **Ships two extensions** (`settings/distribution/policies.json`): uBlock Origin and SponsorBlock for YouTube, both also enabled in private windows.
+- **Ships two extensions** (`settings/distribution/policies.json`): uBlock Origin (also in private windows) and SponsorBlock for YouTube (normal windows only, so it can't link the videos you watch in private windows to your real IP).
+- **Private windows go through Tor** (`extensions/mctor/`, built into the browser): every request from a private window, DNS included, goes to Tor at `127.0.0.1:9050`, with a separate Tor circuit per site. WebRTC in private windows is kept inside Tor too. If Tor isn't running, private pages don't load at all (never a direct connection) and a notification says how to start it. The Linux packages depend on `tor` and enable its service. On Windows, run Tor yourself (e.g. the Tor Expert Bundle) for private windows to work. This hides your IP; it doesn't make you as anonymous as Tor Browser does.
 - **Renamed to MC-Browser**: app name `mcbrowser`, display name "MC-Browser", own profile folder (`~/.mcbrowser`, `%APPDATA%\MC-Browser`), so it doesn't clash with a real LibreWolf install.
 
 ## Icons

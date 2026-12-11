@@ -1,0 +1,17 @@
+{
+  "manifest_version": 2,
+  "name": "MC-Browser Tor for private windows",
+  "description": "Sends all traffic from private windows through Tor (SOCKS 127.0.0.1:9050).",
+  "version": "1.0.0",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "tor-private@mcbrowser"
+    }
+  },
+  "incognito": "spanning",
+  "permissions": ["proxy", "webRequest", "notifications", "<all_urls>"],
+  "background": {
+    "scripts": ["background.js"],
+    "persistent": true
+  }
+}

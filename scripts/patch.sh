@@ -24,6 +24,11 @@ cp -v ../assets/mozconfig.new mozconfig
 # Copy branding files..
 cp -vr ../themes/browser/ .
 
+# MC-Browser: built-in extension that sends private windows through Tor
+cp -vr ../extensions/mctor browser/extensions/mctor
+sed -i 's/^    "newtab",$/    "newtab",\n    "mctor",/' browser/extensions/moz.build
+grep -q '"mctor"' browser/extensions/moz.build
+
 # Copy our patch icons
 cp -v ../assets/icons/* browser/themes/shared/icons/
 

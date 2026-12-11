@@ -25,8 +25,8 @@ done
 
 common="-s dir -n mcbrowser -v $version --iteration $release -a x86_64
     --license MPL-2.0 --url https://github.com/Kinggregv2/MC-Browser
-    --maintainer Kinggregv2"
-desc="MC-Browser: LibreWolf-based web browser that keeps history and cookies, with uBlock Origin and SponsorBlock"
+    --maintainer Kinggregv2 -d tor --after-install $here/after-install.sh"
+desc="MC-Browser: LibreWolf-based web browser that keeps history and cookies, with uBlock Origin and SponsorBlock; private windows go through Tor"
 
 for t in $types; do
     case $t in
