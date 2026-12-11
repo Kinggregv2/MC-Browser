@@ -100,9 +100,13 @@ jobs:
         run: |
           cd mcbrowser-*/
           ./mach package
-          ./mach build installer
           cp -v obj-*/dist/mcbrowser-*.win64.zip ..
-          cp -v obj-*/dist/install/sea/*.exe ..
+          # The installer needs NSIS; don't lose the zip if it fails.
+          if make -C obj-*/browser/installer/windows installer; then
+            cp -v obj-*/dist/install/sea/*.exe ..
+          else
+            echo "::warning::Installer build failed, only the zip is attached"
+          fi
 
       - uses: actions/upload-artifact@v5
         with:
@@ -115,4 +119,4 @@ jobs:
         if: github.event_name == 'release'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "${{ github.event.release.tag_name }}" mcbrowser-*.win64.zip *.exe --clobber
+        run: gh release upload "${{ github.event.release.tag_name }}" mcbrowser-*.win64.zip $(ls *.exe 2>/dev/null) --clobber
