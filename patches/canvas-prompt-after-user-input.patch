@@ -1,0 +1,22 @@
+Show the canvas permission prompt (instead of hiding it) when the page has recent user activation, so uploads that resize pictures on a canvas can be allowed per site.
+---
+diff --git a/dom/canvas/CanvasUtils.cpp b/dom/canvas/CanvasUtils.cpp
+index 17bfd4697..85540d548 100644
+--- a/dom/canvas/CanvasUtils.cpp
++++ b/dom/canvas/CanvasUtils.cpp
+@@ -356,6 +356,15 @@ bool IsImageExtractionAllowed(dom::Document* aDocument, JSContext* aCx,
+       return;
+     }
+ 
++    // MC-Browser: if the user interacted with the page in the last few
++    // seconds (e.g. picked a picture to upload), show the Allow/Block prompt
++    // instead of only a hidden address bar icon. Extraction stays blocked
++    // until the user allows it for the site.
++    if (hidePermissionDoorhanger &&
++        aDocument->HasValidTransientUserGestureActivation()) {
++      hidePermissionDoorhanger = false;
++    }
++
+     nsPIDOMWindowOuter* win = aDocument->GetWindow();
+     if (RefPtr<dom::BrowserChild> browserChild =
+             dom::BrowserChild::GetFrom(win)) {

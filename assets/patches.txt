@@ -59,3 +59,4 @@ patches/webgl-permission.patch
 patches/windows-theming-bug.patch
 patches/window-round.patch
 patches/xdg-dir.patch
+patches/canvas-prompt-after-user-input.patch
