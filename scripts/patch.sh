@@ -30,6 +30,8 @@ sed -i 's/^    "newtab",$/    "newtab",\n    "mctor",/' browser/extensions/moz.b
 grep -q '"mctor"' browser/extensions/moz.build
 # MC-Browser private window logo on about:privatebrowsing
 cp -v ../branding-src/icon-private.svg browser/themes/shared/privatebrowsing/pbm-logo.svg
+# Private windows go through Tor, so the "Who might still be able to see my activity?" link is wrong here
+printf '\n#private-browsing-myths { display: none !important; }\n' >> browser/themes/shared/privatebrowsing/aboutPrivateBrowsing.css
 
 # Copy our patch icons
 cp -v ../assets/icons/* browser/themes/shared/icons/
