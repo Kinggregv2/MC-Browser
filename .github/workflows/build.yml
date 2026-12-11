@@ -2,6 +2,12 @@ name: Build (Linux packages + Windows)
 
 on:
   workflow_dispatch:
+    inputs:
+      platform:
+        description: "What to build"
+        type: choice
+        options: [all, linux, windows]
+        default: all
   release:
     types: [published]
 
@@ -10,6 +16,7 @@ permissions:
 
 jobs:
   linux:
+    if: github.event_name == 'release' || inputs.platform != 'windows'
     runs-on: ubuntu-latest
     timeout-minutes: 360
     steps:
@@ -28,7 +35,11 @@ jobs:
         run: make bootstrap
 
       - name: Build
-        run: make build
+        run: |
+          # 3 parallel jobs: with 4, GitHub's runner gets killed partway through
+          echo 'mk_add_options MOZ_PARALLEL_BUILD=3' >> mcbrowser-*/mozconfig
+          ( while sleep 120; do echo "== $(free -h | awk '/Mem/{print "mem used "$3"/"$2}') $(free -h | awk '/Swap/{print "swap "$3}') disk $(df -h / | awk 'NR==2{print $4" free"}')"; done ) &
+          make build
 
       - name: Package tarball
         run: make package
@@ -55,6 +66,7 @@ jobs:
 
   windows:
     # Cross-compiled on Linux, as LibreWolf does
+    if: github.event_name == 'release' || inputs.platform != 'linux'
     runs-on: ubuntu-latest
     timeout-minutes: 360
     steps:
@@ -77,7 +89,11 @@ jobs:
           ./mach --no-interactive python --virtualenv build taskcluster/scripts/misc/get_vs.py build/vs/vs2026.yaml ~/.mozbuild/vs
 
       - name: Build
-        run: make build TARGET=x86_64-pc-windows-msvc
+        run: |
+          # 3 parallel jobs: with 4, GitHub's runner gets killed partway through
+          echo 'mk_add_options MOZ_PARALLEL_BUILD=3' >> mcbrowser-*/mozconfig
+          ( while sleep 120; do echo "== $(free -h | awk '/Mem/{print "mem used "$3"/"$2}') $(free -h | awk '/Swap/{print "swap "$3}') disk $(df -h / | awk 'NR==2{print $4" free"}')"; done ) &
+          make build TARGET=x86_64-pc-windows-msvc
 
       - name: Package zip and installer
         run: |
