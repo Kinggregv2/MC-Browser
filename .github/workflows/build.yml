@@ -1,0 +1,101 @@
+name: Build (Linux packages + Windows)
+
+on:
+  workflow_dispatch:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends python3 python3-pip curl gnupg pigz patch xz-utils zstd libarchive-tools rpm ruby ruby-dev build-essential
+          sudo gem install --no-document fpm
+
+      - name: Free disk space and add swap
+        run: .github/free-disk.sh
+
+      - uses: actions/checkout@v5
+
+      - name: Fetch Firefox source, apply patches, bootstrap toolchains
+        run: make bootstrap
+
+      - name: Build
+        run: make build
+
+      - name: Package tarball
+        run: make package
+
+      - name: Package rpm, deb, pacman
+        run: |
+          packaging/linux/build-packages.sh mcbrowser-*.linux-x86_64.tar.xz "$(make -s version)" "$(make -s release)"
+          ls -lh *.tar.xz *.rpm *.deb *.pkg.tar.zst
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: mcbrowser-linux-x86_64
+          path: |
+            mcbrowser-*.tar.xz
+            *.rpm
+            *.deb
+            *.pkg.tar.zst
+
+      - name: Attach to release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ github.event.release.tag_name }}" mcbrowser-*.tar.xz *.rpm *.deb *.pkg.tar.zst --clobber
+
+  windows:
+    # Cross-compiled on Linux, as LibreWolf does
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends python3 python3-pip curl gnupg pigz patch xz-utils zstd msitools libc6-i386 zip unzip
+      - name: Free disk space and add swap
+        run: .github/free-disk.sh
+
+      - uses: actions/checkout@v5
+
+      - name: Fetch Firefox source, apply patches, bootstrap toolchains
+        run: |
+          make bootstrap
+          rustup target add x86_64-pc-windows-msvc
+          cd mcbrowser-*/
+          echo 'ac_add_options --enable-bootstrap' >> mozconfig
+          # Visual Studio headers/libs (downloaded from Microsoft), same as LibreWolf's Windows build
+          ./mach --no-interactive python --virtualenv build taskcluster/scripts/misc/get_vs.py build/vs/vs2026.yaml ~/.mozbuild/vs
+
+      - name: Build
+        run: make build TARGET=x86_64-pc-windows-msvc
+
+      - name: Package zip and installer
+        run: |
+          cd mcbrowser-*/
+          ./mach package
+          ./mach build installer
+          cp -v obj-*/dist/mcbrowser-*.win64.zip ..
+          cp -v obj-*/dist/install/sea/*.exe ..
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: mcbrowser-windows-x86_64
+          path: |
+            mcbrowser-*.win64.zip
+            *.exe
+
+      - name: Attach to release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ github.event.release.tag_name }}" mcbrowser-*.win64.zip *.exe --clobber

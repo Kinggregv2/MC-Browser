@@ -1,0 +1,45 @@
+#!/bin/sh
+# Turn the Linux tarball from `make package` into .rpm (Fedora), .deb (Debian/Ubuntu)
+# and .pkg.tar.zst (Arch) packages. Needs fpm (gem install fpm); rpm needs rpmbuild.
+# Usage: packaging/linux/build-packages.sh <mcbrowser-*.tar.xz> <version> <release> [rpm deb pacman]
+set -eu
+
+tarball=$1
+version=$2
+release=$3
+shift 3
+types=${*:-rpm deb pacman}
+here=$(cd "$(dirname "$0")" && pwd)
+branding="$here/../../themes/browser/branding/mcbrowser"
+
+root=$(mktemp -d)
+trap 'rm -rf "$root"' EXIT
+
+mkdir -p "$root/opt" "$root/usr/bin" "$root/usr/share/applications"
+tar -xf "$tarball" -C "$root/opt"
+ln -s /opt/mcbrowser/mcbrowser "$root/usr/bin/mcbrowser"
+install -m644 "$here/mcbrowser.desktop" "$root/usr/share/applications/mcbrowser.desktop"
+for n in 16 22 24 32 48 64 128 256; do
+    install -Dm644 "$branding/default$n.png" "$root/usr/share/icons/hicolor/${n}x${n}/apps/mcbrowser.png"
+done
+
+common="-s dir -n mcbrowser -v $version --iteration $release -a x86_64
+    --license MPL-2.0 --url https://github.com/Kinggregv2/MC-Browser
+    --maintainer Kinggregv2"
+desc="MC-Browser: LibreWolf-based web browser that keeps history and cookies, with uBlock Origin and SponsorBlock"
+
+for t in $types; do
+    case $t in
+        rpm)
+            fpm $common -t rpm --description "$desc" -d gtk3 -d alsa-lib \
+                --rpm-rpmbuild-define "_build_id_links none" -C "$root" opt usr ;;
+        deb)
+            fpm $common -t deb -a amd64 --description "$desc" \
+                -d "libgtk-3-0t64 | libgtk-3-0" -d "libasound2t64 | libasound2" \
+                -C "$root" opt usr ;;
+        pacman)
+            fpm $common -t pacman --description "$desc" -d gtk3 -d alsa-lib \
+                --pacman-compression zstd -C "$root" opt usr ;;
+        *) echo "unknown package type: $t" >&2; exit 1 ;;
+    esac
+done

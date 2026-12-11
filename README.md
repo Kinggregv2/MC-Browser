@@ -16,18 +16,26 @@ Private-browsing icon: `branding-src/icon-private-1024.png`.
 
 Still LibreWolf art (TODO): file-type icons (`file*.svg`, `document*.ico`, `document.icns`, `msix/Assets/Document44x44.png`), `newtab.ico`, `newwindow.ico`, wordmarks (`content/*wordmark.svg`), `content/about.png`, `msix/Assets/Wide310x150Logo.scale-200.png`, installer images (`wiz*.bmp`, `bgstub*.jpg`, `background.png`) and `patches/pref-pane/category-librewolf.svg`.
 
-## Fedora
+## Install
 
-**Install a build:** download the `.rpm` from Releases (or from the latest "Build Linux" run under Actions), then `sudo dnf install ./mcbrowser-*.rpm`.
+Download from Releases (or from the latest "Build" run under Actions → Artifacts):
 
-**GitHub build:** Actions → "Build Linux (Fedora RPM + tarball)" → Run workflow. Publishing a release on GitHub (Releases → Draft a new release) builds it and attaches the `.rpm` and tarball to that release.
+| System | File | Install |
+|---|---|---|
+| Fedora | `mcbrowser-*.x86_64.rpm` | `sudo dnf install ./mcbrowser-*.rpm` (Atomic: `rpm-ostree install ./mcbrowser-*.rpm`) |
+| Debian / Ubuntu / Mint | `mcbrowser_*_amd64.deb` | `sudo apt install ./mcbrowser_*.deb` |
+| Arch / CachyOS | `mcbrowser-*.pkg.tar.zst` | `sudo pacman -U mcbrowser-*.pkg.tar.zst` |
+| Any Linux | `mcbrowser-*.linux-x86_64.tar.xz` | unpack, run `mcbrowser/mcbrowser` |
+| Windows | `*.installer.exe` or `*.win64.zip` | run the installer |
 
-**Build on your own Fedora PC** (about 16 GB RAM, 40 GB disk, a few hours):
+## Build
 
-    sudo dnf install python3 python3-pip git curl gnupg2 pigz patch make xz rpm-build ruby ruby-devel gcc
-    gem install fpm
+**GitHub:** Actions → "Build (Linux packages + Windows)" → Run workflow. Publishing a release (Releases → Draft a new release) builds everything and attaches the files to it.
+
+**Your own Linux PC** (16 GB RAM, 40 GB disk):
+
     make bootstrap && make build && make package
-    packaging/linux/build-rpm.sh mcbrowser-*.linux-x86_64.tar.xz $(make -s version) $(make -s release)
+    make packages        # rpm + deb + pacman, needs fpm (gem install fpm) and rpmbuild
 
 License: MPL-2.0, as LibreWolf.
 

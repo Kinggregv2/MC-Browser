@@ -1,5 +1,5 @@
 .POSIX:
-.PHONY: help version release bootstrap build run package tarball clean
+.PHONY: help version release bootstrap build run package packages tarball clean
 
 VERSION = 162.0
 RELEASE = 1
@@ -75,3 +75,6 @@ tarball: $(lw_source_tarball)
 
 clean:
 	rm -rf $(ff_source_tarball) $(ff_source_tarball).asc $(ff_source_dir) $(lw_source_dir) $(lw_source_tarball) $(lw_source_tarball).sha256sum $(lw_source_tarball).sha512sum $(lw_source_tarball).sig
+
+packages:
+	packaging/linux/build-packages.sh mcbrowser-$(VERSION)-$(RELEASE).en-US.linux-x86_64.tar.xz $(VERSION) $(RELEASE)
