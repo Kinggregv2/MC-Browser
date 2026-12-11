@@ -28,6 +28,8 @@ cp -vr ../themes/browser/ .
 cp -vr ../extensions/mctor browser/extensions/mctor
 sed -i 's/^    "newtab",$/    "newtab",\n    "mctor",/' browser/extensions/moz.build
 grep -q '"mctor"' browser/extensions/moz.build
+# MC-Browser private window logo on about:privatebrowsing
+cp -v ../branding-src/icon-private.svg browser/themes/shared/privatebrowsing/pbm-logo.svg
 
 # Copy our patch icons
 cp -v ../assets/icons/* browser/themes/shared/icons/
