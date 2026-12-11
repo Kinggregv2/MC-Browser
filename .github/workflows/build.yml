@@ -16,7 +16,8 @@ permissions:
 
 jobs:
   linux:
-    if: github.event_name == 'release' || inputs.platform != 'windows'
+    # Releases get their Linux packages uploaded by hand; only manual runs build Linux here
+    if: github.event_name == 'workflow_dispatch' && inputs.platform != 'windows'
     runs-on: ubuntu-latest
     timeout-minutes: 360
     steps:
