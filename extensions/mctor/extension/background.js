@@ -5,7 +5,10 @@
 "use strict";
 
 // Private windows go through Tor; normal windows are left alone.
-const TOR = { type: "socks", host: "127.0.0.1", port: 9050, proxyDNS: true };
+// First MC-Browser's own Tor (started below), then the system Tor service.
+// There is never a direct fallback: if neither is up, private pages don't load.
+const OWN_TOR = { type: "socks", host: "127.0.0.1", port: 9155, proxyDNS: true };
+const SYSTEM_TOR = { type: "socks", host: "127.0.0.1", port: 9050, proxyDNS: true };
 
 // Tor gives every SOCKS username/password pair its own circuit, so each site
 // gets a separate circuit, and a new random password each start gives new ones.
@@ -28,7 +31,10 @@ function firstPartyHost(details) {
 
 // Only private-window requests reach this listener; normal windows are untouched.
 browser.proxy.onRequest.addListener(
-  details => ({ ...TOR, username: firstPartyHost(details), password: sessionKey }),
+  details => {
+    const auth = { username: firstPartyHost(details), password: sessionKey };
+    return [{ ...OWN_TOR, ...auth }, { ...SYSTEM_TOR, ...auth }];
+  },
   { urls: ["<all_urls>"], incognito: true }
 );
 
@@ -36,14 +42,30 @@ browser.proxy.onError.addListener(error => {
   console.error("MC-Browser Tor proxy error:", error.message);
 });
 
-// If Tor isn't running, private pages fail to load (nothing leaks). Say why.
+// Start our own Tor as soon as the browser starts, so it's ready by the time
+// a private window opens.
+let torStatus = { state: "starting", bootstrap: 0, error: "" };
+browser.torLauncher.start().then(
+  s => {
+    torStatus = s;
+  },
+  e => {
+    torStatus = { state: "failed", bootstrap: 0, error: String(e) };
+  }
+);
+
+function notify(title, message) {
+  browser.notifications.create("mctor", { type: "basic", title, message });
+}
+
+// If a private page fails because Tor isn't reachable, say why.
 let lastNotice = 0;
 browser.webRequest.onErrorOccurred.addListener(
-  details => {
+  async details => {
     if (details.type !== "main_frame") {
       return;
     }
-    if (!/PROXY_CONNECTION_REFUSED|PROXY_NOT_FOUND|UNKNOWN_PROXY/.test(details.error)) {
+    if (!/PROXY_CONNECTION_REFUSED|PROXY_NOT_FOUND|UNKNOWN_PROXY|SOCKS/.test(details.error)) {
       return;
     }
     const now = Date.now();
@@ -51,12 +73,23 @@ browser.webRequest.onErrorOccurred.addListener(
       return;
     }
     lastNotice = now;
-    browser.notifications.create("mctor-not-running", {
-      type: "basic",
-      title: "Tor is not running",
-      message:
-        "Private windows only connect through Tor. Start it with: sudo systemctl enable --now tor",
-    });
+    torStatus = await browser.torLauncher.start(); // try again if it stopped
+    if (torStatus.state === "missing") {
+      notify(
+        "Tor is not installed",
+        "Private windows connect through Tor. Install the 'tor' package, then try again."
+      );
+    } else if (torStatus.state === "starting") {
+      notify(
+        "Tor is still connecting",
+        `Connecting to the Tor network (${torStatus.bootstrap}%). Try again in a few seconds.`
+      );
+    } else {
+      notify(
+        "Tor isn't working",
+        torStatus.error || "Private windows couldn't connect through Tor."
+      );
+    }
   },
   { urls: ["<all_urls>"], incognito: true }
 );

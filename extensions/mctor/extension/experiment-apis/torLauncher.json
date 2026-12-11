@@ -1,0 +1,22 @@
+[
+  {
+    "namespace": "torLauncher",
+    "description": "Starts MC-Browser's own Tor process for private windows",
+    "functions": [
+      {
+        "name": "start",
+        "type": "function",
+        "description": "Start Tor if it isn't running. Resolves with the current status.",
+        "async": true,
+        "parameters": []
+      },
+      {
+        "name": "status",
+        "type": "function",
+        "description": "Current status: {state, bootstrap, error}",
+        "async": true,
+        "parameters": []
+      }
+    ]
+  }
+]

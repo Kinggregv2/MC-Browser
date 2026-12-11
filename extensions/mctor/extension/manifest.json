@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "MC-Browser Tor for private windows",
-  "description": "Sends all traffic from private windows through Tor (SOCKS 127.0.0.1:9050).",
+  "description": "Starts its own Tor and sends all traffic from private windows through it.",
   "version": "1.0.0",
   "browser_specific_settings": {
     "gecko": {
@@ -9,9 +9,32 @@
     }
   },
   "incognito": "spanning",
-  "permissions": ["proxy", "webRequest", "notifications", "<all_urls>"],
+  "permissions": [
+    "proxy",
+    "webRequest",
+    "notifications",
+    "<all_urls>"
+  ],
   "background": {
-    "scripts": ["background.js"],
+    "scripts": [
+      "background.js"
+    ],
     "persistent": true
+  },
+  "experiment_apis": {
+    "torLauncher": {
+      "schema": "experiment-apis/torLauncher.json",
+      "parent": {
+        "scopes": [
+          "addon_parent"
+        ],
+        "script": "experiment-apis/torLauncher.js",
+        "paths": [
+          [
+            "torLauncher"
+          ]
+        ]
+      }
+    }
   }
 }
