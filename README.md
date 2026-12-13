@@ -15,7 +15,7 @@ Master icon: `branding-src/icon-1024.png`. All square app icons in `themes/brows
 
 Private-browsing icon: `branding-src/icon-private-1024.png`. Wordmark: `branding-src/wordmark.svg`.
 
-Still LibreWolf art (TODO): file-type icons (`file*.svg`, `document*.ico`, `document.icns`, `msix/Assets/Document44x44.png`), `newtab.ico`, `newwindow.ico`, `content/about.png`, `msix/Assets/Wide310x150Logo.scale-200.png`, installer images (`wiz*.bmp`, `bgstub*.jpg`, `background.png`) and `patches/pref-pane/category-librewolf.svg`.
+Still LibreWolf art (TODO): file-type icons (`file*.svg`, `document*.ico`, `document.icns`, `msix/Assets/Document44x44.png`), `newtab.ico`, `newwindow.ico`, `msix/Assets/Wide310x150Logo.scale-200.png`, installer images (`wiz*.bmp`, `bgstub*.jpg`, `background.png`) and `patches/pref-pane/category-librewolf.svg`.
 
 ## Install
 
