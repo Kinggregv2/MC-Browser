@@ -90,6 +90,11 @@
                 "install_url": "https://addons.mozilla.org/firefox/downloads/latest/sponsorBlocker@ajay.app/latest.xpi",
                 "installation_mode": "normal_installed",
                 "private_browsing": false
+            },
+            "{0d7cafdd-501c-49ca-8ebb-e3341caaa55e}": {
+                "install_url": "https://addons.mozilla.org/firefox/downloads/latest/youtube-nonstop/latest.xpi",
+                "installation_mode": "normal_installed",
+                "private_browsing": true
             }
         },
         "FirefoxHome": {
