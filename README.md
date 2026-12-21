@@ -23,10 +23,10 @@ Download from Releases (or from the latest "Build" run under Actions → Artifac
 
 | System | File | Install |
 |---|---|---|
-| Fedora | `mcbrowser-*.x86_64.rpm` | `sudo dnf install ./mcbrowser-*.rpm` (Atomic: `rpm-ostree install ./mcbrowser-*.rpm`) |
-| Debian / Ubuntu / Mint | `mcbrowser_*_amd64.deb` | `sudo apt install ./mcbrowser_*.deb` |
+| Fedora | `mcbrowser-*.x86_64.rpm` (ARM: `aarch64`) | `sudo dnf install ./mcbrowser-*.rpm` (Atomic: `rpm-ostree install ./mcbrowser-*.rpm`) |
+| Debian / Ubuntu / Mint | `mcbrowser_*_amd64.deb` (ARM: `arm64`) | `sudo apt install ./mcbrowser_*.deb` |
 | Arch / CachyOS | `mcbrowser-*.pkg.tar.zst` | `sudo pacman -U mcbrowser-*.pkg.tar.zst` |
-| Any Linux | `mcbrowser-*.linux-x86_64.tar.xz` | unpack, run `mcbrowser/mcbrowser` |
+| Any Linux | `mcbrowser-*.linux-x86_64.tar.xz` (ARM: `linux-aarch64`) | unpack, run `mcbrowser/mcbrowser` |
 | Windows | `*.installer.exe` or `*.win64.zip` | run the installer |
 
 ## Build

@@ -6,7 +6,7 @@ on:
       platform:
         description: "What to build"
         type: choice
-        options: [linux, windows, all]
+        options: [linux, linux-arm, windows, all]
         default: linux
 
 permissions:
@@ -14,9 +14,15 @@ permissions:
 
 jobs:
   linux:
+    # linux: Intel/AMD (x86_64). linux-arm: ARM (aarch64), cross-compiled on the same
+    # kind of machine, as Mozilla does for Firefox
     if: inputs.platform != 'windows'
     runs-on: ubuntu-latest
     timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: ${{ fromJSON(inputs.platform == 'linux' && '["x86_64"]' || inputs.platform == 'linux-arm' && '["aarch64"]' || '["x86_64", "aarch64"]') }}
     steps:
       - uses: actions/checkout@v5
 
@@ -30,26 +36,32 @@ jobs:
         run: .github/free-disk.sh
 
       - name: Fetch Firefox source, apply patches, bootstrap toolchains
-        run: make bootstrap
+        run: |
+          make bootstrap
+          if [ "${{ matrix.arch }}" = aarch64 ]; then
+            rustup target add aarch64-unknown-linux-gnu
+            # (gets Mozilla's ARM system libraries to build against)
+            echo 'ac_add_options --enable-bootstrap' >> mcbrowser-*/mozconfig
+          fi
 
       - name: Build
         run: |
           # 3 parallel jobs: with 4, GitHub's runner gets killed partway through
           echo 'mk_add_options MOZ_PARALLEL_BUILD=3' >> mcbrowser-*/mozconfig
           ( while sleep 120; do echo "== $(free -h | awk '/Mem/{print "mem used "$3"/"$2}') $(free -h | awk '/Swap/{print "swap "$3}') disk $(df -h / | awk 'NR==2{print $4" free"}')"; done ) &
-          make build
+          make build TARGET=${{ matrix.arch == 'aarch64' && 'aarch64-linux-gnu' || '' }}
 
       - name: Package tarball
         run: make package
 
       - name: Package rpm, deb, pacman
         run: |
-          packaging/linux/build-packages.sh mcbrowser-*.linux-x86_64.tar.xz "$(make -s version)" "$(make -s release)"
+          packaging/linux/build-packages.sh mcbrowser-*.linux-${{ matrix.arch }}.tar.xz "$(make -s version)" "$(make -s release)"
           ls -lh *.tar.xz *.rpm *.deb *.pkg.tar.zst
 
       - uses: actions/upload-artifact@v5
         with:
-          name: mcbrowser-linux-x86_64
+          name: mcbrowser-linux-${{ matrix.arch }}
           path: |
             mcbrowser-*.tar.xz
             *.rpm
