@@ -1,0 +1,32 @@
+# Puts the packages a finished "Build" run made into a release that already exists
+# (e.g. the ARM packages next to the Intel/AMD ones). Files the release already has stay as they are.
+name: Add a build to a release
+
+on:
+  workflow_dispatch:
+    inputs:
+      run:
+        description: "The build run's number (from its web address: actions/runs/NUMBER)"
+        required: true
+      tag:
+        description: "The release to add its packages to (e.g. v162.0-2)"
+        required: true
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  add:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RUN: ${{ inputs.run }}
+      TAG: ${{ inputs.tag }}
+    steps:
+      - run: |
+          gh release view "$TAG" >/dev/null
+          gh run download "$RUN" --dir out
+          find out -type f -exec ls -lh {} +
+          find out -type f -exec gh release upload "$TAG" {} +
