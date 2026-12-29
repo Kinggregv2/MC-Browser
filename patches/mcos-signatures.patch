@@ -1,0 +1,52 @@
+diff -ru a/toolkit/mozapps/extensions/internal/XPIInstall.sys.mjs b/toolkit/mozapps/extensions/internal/XPIInstall.sys.mjs
+--- a/toolkit/mozapps/extensions/internal/XPIInstall.sys.mjs
++++ b/toolkit/mozapps/extensions/internal/XPIInstall.sys.mjs
+@@ -37,6 +37,7 @@
+   FileUtils: "resource://gre/modules/FileUtils.sys.mjs",
+   ProductAddonChecker:
+     "resource://gre/modules/addons/ProductAddonChecker.sys.mjs",
++  McosSignature: "resource://gre/modules/addons/McosSignature.sys.mjs",
+   NetUtil: "resource://gre/modules/NetUtil.sys.mjs",
+   UpdateUtils: "resource://gre/modules/UpdateUtils.sys.mjs",
+ });
+@@ -247,7 +248,27 @@
+       root = Ci.nsIX509CertDB.AddonsStageRoot;
+     }
+ 
+-    return this.verifySignedStateForRoot(addonId, root);
++    let result = await this.verifySignedStateForRoot(addonId, root);
++    // MC-Browser: an extension without a good Mozilla signature may have an MCOS one.
++    // (never privileged, and never for the browser's own system add-ons)
++    if (
++      result.signedState <= AddonManager.SIGNEDSTATE_MISSING &&
++      !addonLocation?.isSystem &&
++      this.file.isFile()
++    ) {
++      let mcos = await lazy.McosSignature.check(this.file.path);
++      if (mcos == "signed") {
++        return {
++          signedState: AddonManager.SIGNEDSTATE_SIGNED,
++          signedTypes: [Ci.nsIAppSignatureInfo.COSE_WITH_SHA256],
++          cert: null,
++        };
++      }
++      if (mcos == "broken") {
++        return { signedState: AddonManager.SIGNEDSTATE_BROKEN, cert: null };
++      }
++    }
++    return result;
+   }
+ 
+   flushCache() {}
+diff -ru a/toolkit/mozapps/extensions/internal/moz.build b/toolkit/mozapps/extensions/internal/moz.build
+--- a/toolkit/mozapps/extensions/internal/moz.build
++++ b/toolkit/mozapps/extensions/internal/moz.build
+@@ -7,6 +7,8 @@
+     "AddonSettings.sys.mjs",
+     "AddonUpdateChecker.sys.mjs",
+     "crypto-utils.sys.mjs",
++    "McosRoot.sys.mjs",
++    "McosSignature.sys.mjs",
+     "ProductAddonChecker.sys.mjs",
+     "siteperms-addon-utils.sys.mjs",
+     "ThemesBundledLocalization.sys.mjs",
