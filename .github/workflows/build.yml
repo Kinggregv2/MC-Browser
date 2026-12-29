@@ -68,6 +68,14 @@ jobs:
             *.deb
             *.pkg.tar.zst
 
+      # after the upload: a failure here doesn't throw away two hours of building
+      - uses: actions/checkout@v5
+        if: matrix.arch == 'x86_64'
+        with: {repository: Kinggregv2/MCOS-store, path: mcos-store, sparse-checkout: extension-kit}
+      - name: Extensions signed by MCOS work, others are refused
+        if: matrix.arch == 'x86_64'
+        run: python3 tests/mcos-extensions.py mcbrowser-*.linux-x86_64.tar.xz mcos-store/extension-kit/sign.py
+
 
   windows:
     # Cross-compiled on Linux, as LibreWolf does

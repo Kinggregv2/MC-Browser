@@ -19,7 +19,7 @@ ChromeUtils.defineESModuleGetters(lazy, {
   clearInterval: "resource://gre/modules/Timer.sys.mjs",
 });
 
-const PREF = "mcbrowser.store.extensions"; // {id: "size-time of the file this profile handled"}
+const PREF = "mcbrowser.store.extensions"; // {id: {stamp: the file this profile handled, ours: the Store put it in}}
 const EVERY_MS = 4000;
 
 function folder() {
@@ -42,10 +42,10 @@ function handled() {
   }
 }
 
-function remember(id, stamp) {
+function remember(id, entry) {
   const all = handled();
-  if (stamp) {
-    all[id] = stamp;
+  if (entry) {
+    all[id] = entry;
   } else {
     delete all[id];
   }
@@ -123,7 +123,8 @@ async function check() {
       here.add(id);
       const info = await IOUtils.stat(path);
       const stamp = `${info.size}-${info.lastModified}`;
-      if (handled()[id] == stamp) {
+      const before = handled()[id];
+      if (before?.stamp == stamp) {
         continue;
       }
       let answer;
@@ -133,14 +134,16 @@ async function check() {
         console.error(`MCOS Store: ${id}: ${e}`);
         answer = { state: "refused", reason: "failed", code: String(e) };
       }
-      remember(id, stamp);
+      // (a refused new file leaves what the Store put in before)
+      const ours = answer.state == "installed" || !!before?.ours;
+      remember(id, { stamp, ours });
       await tell(id, { ...answer, file: info.size });
     }
-    for (const id of Object.keys(handled())) {
+    for (const [id, { ours }] of Object.entries(handled())) {
       if (!here.has(id)) {
         const addon = await lazy.AddonManager.getAddonByID(id);
         // (leave alone what was never from the Store, like a refused file's Mozilla-signed namesake)
-        if (addon?.installTelemetryInfo?.source == "mcos-store") {
+        if (addon && ours) {
           removing.add(id);
           await addon.uninstall();
           removing.delete(id);
