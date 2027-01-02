@@ -68,7 +68,7 @@
             ]
         },
         "EncryptedMediaExtensions": {
-            "Enabled": false
+            "Enabled": true
         },
         "ExtensionSettings": {
             "*": {

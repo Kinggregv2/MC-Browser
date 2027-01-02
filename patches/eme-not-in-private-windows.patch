@@ -1,0 +1,22 @@
+MC-Browser: no protected video (Widevine) in private windows, which go through Tor
+---
+diff --git a/dom/media/eme/MediaKeySystemAccessManager.cpp b/dom/media/eme/MediaKeySystemAccessManager.cpp
+index 6b40f2b..28d259c 100644
+--- a/dom/media/eme/MediaKeySystemAccessManager.cpp
++++ b/dom/media/eme/MediaKeySystemAccessManager.cpp
+@@ -424,6 +424,15 @@ void MediaKeySystemAccessManager::RequestMediaKeySystemAccess(
+     return;
+   }
+ 
++  // MC-Browser: private windows go through Tor, and a CDM could tell who you
++  // are. Same answer as a browser that can't play protected media, without
++  // asking or telling the user to turn something on.
++  if (Document* doc = mWindow->GetExtantDoc();
++      !doc || doc->IsInPrivateBrowsing()) {
++    aRequest->RejectPromiseWithNotSupportedError("EME has been preffed off"_ns);
++    return;
++  }
++
+   if (!StaticPrefs::media_eme_enabled()) {
+ //      !IsClearkeyKeySystem(aRequest->mKeySystem)) {
+     // EME disabled by user, send notification to chrome so UI can inform user.

@@ -27,7 +27,7 @@ new file mode 100644
 index 0000000000..4e0d8eeec3
 --- /dev/null
 +++ b/browser/modules/EMEPermissionPrompt.sys.mjs
-@@ -0,0 +1,111 @@
+@@ -0,0 +1,112 @@
 +/* This Source Code Form is subject to the terms of the Mozilla Public
 + * License, v. 2.0. If a copy of the MPL was not distributed with this
 + * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
@@ -87,6 +87,7 @@ index 0000000000..4e0d8eeec3
 +    if (options.checkbox.show) {
 +      options.checkbox.label =
 +        lazy.gBrowserBundle.GetStringFromName("eme.remember2");
++      options.checkbox.checked = true; // MC-Browser: ask once per site
 +    }
 +
 +    return options;
