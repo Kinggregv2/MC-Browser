@@ -156,6 +156,11 @@ def main():
     film = f"http://localhost:{server.server_port}/"
 
     b = Browser(os.path.join(work, "mcbrowser"), os.path.join(work, "home"))
+
+    def plays():
+        at = b.page("document.querySelector('video').currentTime")
+        return at > 3 if isinstance(at, (int, float)) else print("   ", at)
+
     try:
         start = time.time()
         b.open(film)
@@ -165,12 +170,12 @@ def main():
         print("   Widevine:", b.run('return Services.prefs.getStringPref("media.gmp-widevinecdm.version","")'),
               f"after {time.time() - start:.0f} s")
         expect("Allow can be pressed", b.press("button"))
-        playing = wait(lambda: (b.page("document.querySelector('video').currentTime") or 0) > 3)
+        playing = wait(plays)
         expect("the protected film plays", bool(playing), b.page(
             "state+' at '+v.currentTime+' s, '+v.videoWidth+'x'+v.videoHeight+', protected: '+!!v.mediaKeys"))
         b.open(film)
         time.sleep(3)
-        playing = wait(lambda: (b.page("document.querySelector('video')?.currentTime") or 0) > 3)
+        playing = wait(plays)
         expect("the next time it plays without asking", bool(playing) and not b.question())
 
         b.open(film.replace("localhost", "127.0.0.1") + "empty.html")
