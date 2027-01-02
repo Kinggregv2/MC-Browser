@@ -28,6 +28,13 @@ cp -vr ../themes/browser/ .
 cp -vr ../extensions/mctor browser/extensions/mctor
 sed -i 's/^    "newtab",$/    "newtab",\n    "mctor",/' browser/extensions/moz.build
 grep -q '"mctor"' browser/extensions/moz.build
+# MC-Browser: built-in extension that installs what's picked in the MCOS Store
+cp -vr ../extensions/mcstore browser/extensions/mcstore
+sed -i 's/^    "mctor",$/    "mctor",\n    "mcstore",/' browser/extensions/moz.build
+grep -q '"mcstore"' browser/extensions/moz.build
+# MC-Browser: MCOS signatures on extensions (used by patches/mcos-signatures.patch)
+cp -v ../mcos-signing/McosSignature.sys.mjs toolkit/mozapps/extensions/internal/
+../mcos-signing/root-module.sh > toolkit/mozapps/extensions/internal/McosRoot.sys.mjs
 # MC-Browser private window logo on about:privatebrowsing
 cp -v ../branding-src/icon-private.svg browser/themes/shared/privatebrowsing/pbm-logo.svg
 # Private windows go through Tor, so the "Who might still be able to see my activity?" link is wrong here

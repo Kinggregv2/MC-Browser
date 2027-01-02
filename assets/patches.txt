@@ -60,3 +60,4 @@ patches/windows-theming-bug.patch
 patches/window-round.patch
 patches/xdg-dir.patch
 patches/no-canvas-protection.patch
+patches/mcos-signatures.patch

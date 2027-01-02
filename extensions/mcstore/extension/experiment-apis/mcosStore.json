@@ -1,0 +1,15 @@
+[
+  {
+    "namespace": "mcosStore",
+    "description": "Keeps this browser's extensions the same as the ones picked in the MCOS Store",
+    "functions": [
+      {
+        "name": "start",
+        "type": "function",
+        "description": "Start watching the MCOS Store's folder.",
+        "async": true,
+        "parameters": []
+      }
+    ]
+  }
+]
